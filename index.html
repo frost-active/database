@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Sheet Dashboard</title>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      display: flex;
+      height: 100vh;
+      background: #f1f3f7;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 250px;
+      background: #1e3c72;
+      background: linear-gradient(180deg, #1e3c72, #2a5298);
+      color: white;
+      padding: 25px 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .sidebar h2 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .sidebar .menu-title {
+      font-size: 14px;
+      opacity: 0.7;
+      margin-top: 10px;
+    }
+
+    /* Main Dashboard Area */
+    .main {
+      flex: 1;
+      padding: 30px;
+      box-sizing: border-box;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      margin-bottom: 20px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      margin-bottom: 6px;
+      color: #444;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #bbb;
+      outline: none;
+      background: #fff;
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: #1e88e5;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.25s;
+    }
+
+    button:hover {
+      background: #42a5f5;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    /* Responsive sidebar collapses */
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 15px 20px;
+      }
+
+      .sidebar h2 {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <h2>Company Dashboard</h2>
+  <div class="menu-title">Tools</div>
+</div>
+
+<!-- Main dashboard page -->
+<div class="main">
+  <div class="card">
+    <h3>Google Sheet Loader</h3>
+
+    <label>Select Sheet:</label>
+    <select id="sheetDropdown">
+      <option value="">-- Loading Sheets... --</option>
+    </select>
+
+    <button onclick="loadSheet()">Load Sheet</button>
+  </div>
+</div>
+
+
+<script>
+const API_KEY = "AIzaSyDT-bHcElyy4Pl8Ak4UnyQfP2Dt-P0qnEY"; 
+const FOLDER_ID = "1qQpI9zKwSxrPu5iEaD-PAx4tdVxxu4GZ";
+
+const API_URL =
+  `https://www.googleapis.com/drive/v3/files?q='${FOLDER_ID}'+in+parents+and+mimeType='application/vnd.google-apps.spreadsheet'&fields=files(id,name)&key=${API_KEY}`;
+
+async function loadDriveFiles() {
+  const dropdown = document.getElementById("sheetDropdown");
+
+  try {
+    const res = await fetch(API_URL);
+    const data = await res.json();
+
+    dropdown.innerHTML = '<option value="">-- Select Sheet --</option>';
+
+    data.files.forEach(file => {
+      const option = document.createElement("option");
+      option.value = file.id;
+      option.textContent = file.name;
+      dropdown.appendChild(option);
+    });
+
+  } catch (error) {
+    dropdown.innerHTML = '<option value="">Failed to load files</option>';
+    console.error("Drive API Error:", error);
+  }
+}
+
+loadDriveFiles();
+
+function loadSheet() {
+  const fileId = document.getElementById("sheetDropdown").value;
+  if (!fileId) return alert("Select a sheet");
+
+  const url = `https://docs.google.com/spreadsheets/d/${fileId}/edit#gid=0`;
+  window.open(url, "_blank");
+}
+</script>
+
+</body>
+</html>
